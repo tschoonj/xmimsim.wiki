@@ -31,7 +31,7 @@ scp: xmi-msim-manual.pdf
 	    -e 's/](\.\.\/wiki\/\(.\{1,\}\))/](#\1)/g' \
 	    $< > $<.bkp
 	perl captions.pl $<.bkp
-	pandoc --wrap=none -f markdown_github -t latex -o $@.bkp $<.bkp
+	pandoc --wrap=none -f gfm -t latex -o $@.bkp $<.bkp
 	gsed -e 's/\\includegraphics\(.\{1,\}\)/\\begin{center}\\includegraphics[width=1.0\\textwidth]\1\\end{center}/' \
 	    -e 's/LABEL\(.\{1,\}\)/\\label{\1}/' \
 	    -e 's/__BEGINSUB__/$$_{/g' \
