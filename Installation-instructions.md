@@ -85,7 +85,7 @@ Keep in mind that we only provide packages for distributions that are currently 
 
 ### Fedora, Centos and Scientific Linux
 
-To facilitate the installation on RPM based Linux distributions, the package includes a spec file which can be used to produce RPM packages for linux distributions that support them (Fedora, Red Hat etc). The developers have built 64-bit RPM packages of XMI-MSIM for the officially supported Fedora and Redhat EL/CentOS/Scientific Linux 6/7 distributions. These can be downloaded from the RPM repository that is hosted by the X-ray Microspectroscopy and Imaging research group of Ghent University. Access to this repository can be obtained as follows for Fedora distros:
+To facilitate the installation on RPM based Linux distributions, the package includes a spec file which can be used to produce RPM packages for linux distributions that support them (Fedora, Red Hat etc). The developers have built 64-bit RPM packages of XMI-MSIM for the officially supported Fedora and Redhat EL/CentOS/Scientific Linux 6/7/8 distributions. These can be downloaded from the RPM repository that is hosted by the X-ray Microspectroscopy and Imaging research group of Ghent University. Access to this repository can be obtained as follows for Fedora distros:
 
 > `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-fedora.noarch.rpm'`
 
@@ -93,9 +93,13 @@ for Red Hat EL 6 based distributions:
 
 > `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-6.0-1.el6.noarch.rpm'`
 
-and for Red Hat EL 7 based distributions:
+for Red Hat EL 7 based distributions:
 
 > `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-7.0-1.el7.noarch.rpm'`
+
+and for Red Hat EL 8 based distributions:
+
+> `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-8.0-1.el8.noarch.rpm'`
 
 The XMI-MSIM packages themselves can then be downloaded using yum:
 
@@ -163,6 +167,8 @@ Installers containing the 32-bit and 64-bit binaries of XMI-MSIM for the Windows
 
 The Windows versions ship with the OpenCL plug-in for XMI-MSIM. In order for this plug-in to function, you need 1) to have a videocard that supports OpenCL 1.1 and 2) have the OpenCL drivers installed as provided by your videocard's manufacturer.
 To test if this is the case, try running XMI-MSIM with OpenCL enabled: if an error dialog pops up, then you need to install the drivers. Other errors would be displayed in red in the log, followed by a fallback to the default Fortran implementation.
+
+Nightly builds for Windows can be downloaded [here](https://xmi-msim.tomschoonjans.eu/index.html). These installers will download the main HDF5 data file, which may take quite some time, depending on the connection speed. Keep in mind that these are development snapshots, and that they should not be considered 'stable'. If you run into bugs or unexpected behavior while using these nightly builds, I would be grateful if you could let me know.
 
 ## macOS
 
