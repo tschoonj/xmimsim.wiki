@@ -16,7 +16,7 @@ The following guide assumes that the user has already installed XMI-MSIM, accord
 
 ## Launching XMI-MSIM
 
-For Mac users: assuming you dragged the app into the Applications folder, use Finder or Spotlight to launch XMI-MSIM.
+For macOS users: assuming you dragged the app into the Applications folder, use Finder or Spotlight to launch XMI-MSIM. If you get a dialog complaining about XMI-MSIM being untrusted, you will need to right-click the app icon and click 'Open' where there will be an option to open the app anyway. Afterwards, you will not have to do this again. The warning is due to me not signing the app with an Apple issued certificate, for which I would need to pay $100 US a year...
 
 For Windows users: an entry should have been added to the Start menu. Navigate towards it in _Programs_ and click on XMI-MSIM.
 
@@ -30,7 +30,7 @@ Your desktop should now be embellished with a window resembling the one in the f
 
 XMI-MSIM may also be started on most platforms by double clicking XMI-MSIM input-files (.xmsi extension) and output-files (.xmso extension) in your platform's file manager, thereby loading the file's contents.
 
-The main view of the XMI-MSIM consists of three pages that each serve a well-defined purpose. The first page is used to generate inputfiles, based on a number of parameters that are defined by the user. The second page allows for the execution of these files, while the third and last page is designed to visualise the results and help in their interpretation. The purpose of the following sections is to provide an in-depth guide on how to operate these pages. 
+The main window of the XMI-MSIM GUI consists of three pages that each serve a well-defined purpose. The first page is used to generate inputfiles, based on a number of parameters that are defined by the user. The second page allows for the execution of these files, while the third and last page is designed to visualise the results and help in their interpretation. The purpose of the following sections is to provide an in-depth guide on how to operate these pages. 
 
 When starting XMI-MSIM without providing a file to open, a new file will be started with default settings. The same situation can be obtained at any moment by clicking on _New_ in the toolbar.
 
@@ -45,7 +45,6 @@ The first page consists of a number of frames, each designed to manipulate a par
 * [Excitation](#excitation)
 * [Beam and detection absorbers](#beam-and-detection-absorbers)
 * [Detector settings](#detector-settings)
-* [Import from file](#import-from-file)
 
 ### General
 
@@ -82,7 +81,7 @@ Alternatively you may consider looking into the builtin catalog (press _Load fro
 
 When satisfied with the layer characteristics, press _Ok_.
 
-X-ray fluorescence are quite often performed under atmospheric conditions. If so, it is of crucial importance to add the atmosphere to the system for several reasons:
+X-ray fluorescence experiments are quite often performed under atmospheric conditions. If so, it is of crucial importance to add the atmosphere to the system for several reasons:
 
 1. The atmosphere attenuates the beam and the X-ray fluorescence
 2. The intensity of the Rayleigh and Compton scatter peaks is greatly influenced by the atmosphere
@@ -167,6 +166,7 @@ The discrete energies and continuous energies widgets each contain six buttons:
 * _Clear_: delete all previously defined components.
 * _Scale_: multiply the intensities or intensity densities with a positive real number.
 
+The excitation spectrum can also be defined using the [X-ray sources dialog](../wiki/Advanced-usage#x-ray-sources).
 
 ### Beam and detection absorbers
 
@@ -190,16 +190,9 @@ The last section deals with the settings of the detector and its associated elec
 * Pulse width: the time that is necessary for the electronics to process one incoming photon. This value will be used only if the user enables the pulse pile-up simulation in the [Simulation controls](#starting-a-simulation). Although this parameter is connected to several detector and electronics parameters, typically the value is obtained after trial and error
 * Crystal composition: the composition of the detector crystal. Adding, editing and removing absorbers is performed through an interface identical to the one seen in the [Composition section](#composition), but without the _Reference layer_ toggle button. Will be used to calculate the detector transmission and the escape peak ratios
 
-### Import from file
-
-In some cases it may be interesting to import part of the contents of other XMI-MSIM input-files or output-files (which also contain the corresponding input-file) into a new input-file. This can be accomplished by using the _File_ &rarr; _Import_ option in the menubar.
-After choosing a file from the dialog, select the components that you would like to import from the interface. This is demonstrated in the following screenshot
-
-![Import from file](../wiki/figures/25importfromfile.png)
-
 ## Saving an input-file
 
-Once an acceptable inputfile is detected by the application, the _Save_ and _Save as_ buttons will become activated. If the file has not been saved before, clicking either of these buttons will launch a dialog allowing you to choose a filename for the input-file.
+Once an acceptable inputfile is detected by the application, the _Save_ and _Save As_ buttons will become activated. If the file has not been saved before, clicking either of these buttons will launch a dialog allowing you to choose a filename for the input-file.
 
 If the file was saved before, then clicking _Save_ will result in the file contents will be overwritten with the new file contents.
 
@@ -241,7 +234,7 @@ This section is followed by a number of options that change the behaviour of the
 * _Enable escape peaks support_: enable this option to activate the support for escape peaks in the detector response function. Typically you will want to leave this on
 * _Enable advanced Compton scattering simulation_: this option activates an alternative algorithm for the simulation of the Compton profiles based on the work of [Fernandez and Scot](http://dx.doi.org/10.1016/j.nimb.2007.04.203), which takes into account the fact that not all orbitals are completely populated, leading to a more accurate reproduction of the profiles. The downside of this approach is that it's slower than the default implementation. Recommended only for advanced users. In order to fully understand the importance of an improved Compton profile simulation, the reader is advised to read the aforementioned manuscript of Fernandez and Scot
 * _Enable default seeds support_: instead of using randomly chosen seeds for the random number generators, use default values, which should result in reproducible results, at least when using a single thread. This option should normally not be used.
-* _Enable OpenCL_: this option invokes XMI-MSIMs OpenCL plug-in that, if the platform comes with a videocard chipset that supports it, will use the GPU to perform the solid angle calculation, which could lead to a tremendous speed increase. Keep in mind that when this option is used during the solid angle calculation stage, the screen may have a noticeably lower refresh rate and may lose its responsiveness briefly. This option is only available when an OpenCL framework was found at compile-time
+* _Enable GPU_: this option invokes XMI-MSIMs GPU plug-in which, if the platform comes with a videocard chipset that supports it, will use the GPU to perform the solid angle calculation, which could lead to a tremendous speed increase. Keep in mind that when this option is used during the solid angle calculation stage, the screen may have a noticeably lower refresh rate and may lose its responsiveness briefly. This option is only available when an OpenCL (all platforms) or Metal (macOS only) framework was found at compile-time
 * _Custom detector response_: through this option, one can load a plug-in that exports a routine that will override the default detector response functions of XMI-MSIM. Click [here](../wiki/Advanced-usage#custom-detector-response-functions) more information on how to write and build such plug-ins
 
 ### Export results
@@ -249,7 +242,6 @@ This section is followed by a number of options that change the behaviour of the
 The page ends with a section that allows the user to export the output of the Monte-Carlo program at run-time to several fileformats in addition to the default XMSO fileformat.
 
 * SPE file: the well known ASCII format, readable by PyMca and AXIL. Produces one file per additional interaction. When using the file dialog to choose the filename, make sure not to add a file extension: the Monte-Carlo program will append an underscore, the number of interactions and the .spe extension automatically
-* Scalable Vector Graphics (SVG) file: produces an SVG file with vectorized images of the spectra
 * Comma Separated Values (CSV) file: produces a CSV file containing several columns. The first column contains the channel number, the second one contains the corresponding channel energy and the following columns contain the intensities for increasing number of interactions
 * Report HTML file: produces an html file that can be opened with most Internet Browsers (Internet Explorer being a notable exception), featuring an interactive overview of the results of the Monte-Carlo simulation, simular to the ones shown on the Results page 
 
@@ -300,10 +292,10 @@ The lower part of the page contains a list of all the intensities of all the X-r
 By clicking the arrows on the left side of the list, it is possible to expand the sections belonging to a particular element, line, and for different number of interactions, thereby revealing the individual contributions to a particular intensity.
 The lines can be shown on the plot canvas by activating the _Show line_ flag for the appropriate line or element.
 
-### Printing and exporting the plot canvas
+### Exporting the plot canvas
 
-The plot canvas can be printed and exported to several filetypes using the _Print_ and _Save as_ buttons to the right of the plot canvas. Both will result in an exact copy of the current state of the canvas: it will take into account all the changes that were made to the spectra properties, as well as any lines that were activated using the _Show line_ togglebuttons of the _Net-line intensities_ section.
-Supported filetypes are PNG, EPS and PDF.
+The plot canvas can be exported to several filetypes using the _Export plot_ button to the right of the plot canvas. This will result in an exact copy of the current state of the canvas being stored to file: it will take into account all the changes that were made to the spectra properties, as well as any lines that were activated using the _Show line_ togglebuttons of the _Net-line intensities_ section.
+Supported filetypes are PNG, EPS, PDF and SVG.
 
 ## Global preferences
 
@@ -337,20 +329,19 @@ The last option is _Enable notifications_, which when supported at compile-time 
 
 ## Checking for updates
 
-For packages of XMI-MSIM that were compiled with support for automatic updates, checking for new versions will occur by default when launching the program. This can be disabled in the [Preferences window](#updates). If you would like to check explicity, then click on _Help_->_Check for updates..._ for Windows and Linux, and XMI-MSIM->_Check for updates..._ for Mac OS X.
-
-When updates are available, a dialog will pop up, inviting the user to download the package through the interface. When the download is completed, quit XMI-MSIM and install the new version. It is highly recommended to always use the latest version of the interface.
+For packages of XMI-MSIM that were compiled with support for automatic updates, checking for new versions will occur by default when launching the program. This can be disabled in the [Preferences window](#updates). If you would like to check explicity, then click on _Check for Updates_ in the toolbar menu.
+When updates are available, a dialog will pop up, inviting the user to download the package through the interface. When the download is completed, quit XMI-MSIM and install the new version. It is highly recommended to always use the latest version of XMI-MSIM.
 
 ## Command line interface
 
 XMI-MSIM ships with a number of command line utilities that may be useful for some users. An overview:
 
 * `xmimsim-gui`: This executable corresponds to the graphical user interface of XMI-MSIM, as described in this user guide. This will mostly be useful for Linux users or Mac OS X users that compiled from source without gtk-mac-integration support.
-* `xmimsim`: The executable that actually does the hard simulations work. It is usually launched from within the graphical user interface with the _Play_, _Pause_ and _Stop_ buttons from the [control panel](#control-panel), but in some circumstances it may be useful from the command-line as well. It has a lot of options: consult them by running `xmimsim --help`. Windows users will have to use `xmimsim-cli.exe` since `xmimsim.exe` is compiled as a graphical user interface executable in order to avoid a console window from popping up during the simulation in XMI-MSIM.
+* `xmimsim`: The executable that actually does the hard simulation work. It is usually launched from within the graphical user interface with the _Play_, _Pause_ and _Stop_ buttons from the [control panel](#control-panel), but in some circumstances it may be useful from the command-line as well. It has a lot of options: consult them by running `xmimsim --help`. Windows users will have to use `xmimsim-cli.exe` since `xmimsim.exe` is compiled as a graphical user interface executable in order to avoid a console window from popping up during the simulation in XMI-MSIM.
 * `xmimsim-db`: Used to generate the `xmimsimdata.h5` file that contains the tables of physical data (mostly inverse cumulative distribution functions) that will be used during the simulation to speed things up drastically. This executable is intended for those that compile XMI-MSIM from source.
 * `xmimsim-conv`: A recently added executable that allows to extract the unconvoluted spectra from an XMSO file and apply the detector response function to it with different settings that were used initially to generate the XMSO file.
 * `xmimsim-harvester`: a daemon that collects seeds for the random number generators. Read [the note on the random number generators in the installation instructions](../wiki/Installation-instructions) for more information.
-* `xmso2xmsi`, `xmso2spe`, `xmso2csv`, `xmso2htm` and `xmso2svg`: utilities that allow for the conversion of XMSO files to the corresponding XMSI, SPE, CSV, HTML and SVG counterparts, providing the same functionality as obtained through _Tools_ -> _Convert_ -> _XMSO file_ -> ...
+* `xmso2xmsi`, `xmso2spe`, `xmso2csv`, `xmso2htm`: utilities that allow for the conversion of XMSO files to the corresponding XMSI, SPE, CSV and HTML counterparts, providing the same functionality as obtained through _Tools_ -> _Convert_ -> _XMSO file_ -> ...
 * `xmsa2xmso`: utility that allows for the extraction of XMSO files from an XMSA file, providing the same functionality as obtained through _Tools_ -> _Convert_ -> _XMSA file_ -> _to XMSO_.
 * `xmsi2xrmc`: Utility to convert an XMSI file to the corresponding XRMC input-files. Read [here](../wiki/Advanced-usage#generate-xrmc-input-files) for more information. Also available through _Tools_ -> _Convert_ -> _XMSI file_ -> _to XRMC input-files_.
 * `xmimsim-pymca`: The quantification plug-in that is used by PyMca.

@@ -3,7 +3,7 @@ In this section, we will describe some more advanced features of XMI-MSIM, which
 * **[X-ray sources](#x-ray-sources)**
 * **[Batch simulations](#batch-simulations)**
 * **[Generate XRMC input-files](#generate-xrmc-input-files)**
-* **[XMI-MSIM file manipulation with XPath and XSLT](#xmi-msim-file-manipulation-with-xpath-and-xslt)**
+* **[Using the XMI-MSIM API from Python](#using-the-xmi-msim-api-from-python)**
 * **[Custom detector response functions](#custom-detector-response-functions)**
 
 
@@ -46,6 +46,81 @@ The following parameters will determine the excitation spectrum:
 * _Activity_: set the activity (disintegrations per second) of the radionuclide, as well as its unit (mCi, Ci, Bq, GBq)
 
 Clicking the _Ok_ button will produce a dialog asking whether to add the radionuclide to the excitation spectrum or to replace it entirely. Clicking _Add_ allows the user ultimately to define a source composed of several radionuclides, which may be useful when the different sources are positioned on a ring, positioned perpendicular to the detector axis.
+
+### Custom sources
+
+The two aforementioned sources are implemented as [libpeas](https://wiki.gnome.org/Projects/Libpeas) plugins, written in C, and are derived from the abstract base class `[XmiMsimGuiSourceAbstract](https://github.com/tschoonj/xmimsim/blob/master/bin/xmimsim-gui-source-abstract.h)`. While it is certainly possible to write new plug-ins in C or C++ that extend this class, this is certainly not trivial. Interested parties may want to have a look at the source code of the [X-ray tube](https://github.com/tschoonj/xmimsim/blob/master/bin/xmimsim-gui-source-tube-ebel.c), [radionuclide plug-ins](https://github.com/tschoonj/xmimsim/blob/master/bin/xmimsim-gui-source-radionuclide.c), as well as the [random spectrum example](https://github.com/tschoonj/xmimsim/blob/master/bin/xmimsim-gui-source-random.c).
+
+I recommend instead to write plugins in Python 3, which is made possible through [GObject-Introspection](https://gi.readthedocs.io/en/latest/) and [PyGobject](https://pygobject.readthedocs.io/en/latest/). Large parts of the exposed `libxmimsim` and `libxmimsim-gui` API can be called directly from Python, in a manner that will feel familiar to Python coders.
+
+An [example](https://github.com/tschoonj/xmimsim/blob/master/examples/test-source.py) (which is part of the examples folder of the installation) follows:
+
+```python
+from gi.repository import XmiMsimGui, XmiMsim, Gtk, GLib
+import sys
+import numpy as np
+
+
+class TestSource(XmiMsimGui.SourceAbstract):
+    # Optional, will not affect GUI in any way if left out...
+    __gtype_name__ = "TestSourcePython"
+
+    # initialize parent first, and add GUI elements
+    def __init__(self):
+        XmiMsimGui.SourceAbstract.__init__(self)
+        print("Calling __init__")
+        button = Gtk.Button.new_with_label("Click me!")
+        self.add(button)
+        self.counter = 1000
+
+    # source name: this will end up in the tab label
+    def do_get_source_name(self):
+        return "Python Source"
+
+    # the about text: will be shown in the Source About Dialog
+    def do_get_about_text(self):
+        return "This could very well be some clever text about this source"
+
+    # this method is executed whenever "Update Spectrum" is clicked
+    def do_generate(self):
+        print("Calling do_generate")
+        # if something goes wrong: initialize a new GLib.Error instance and send it along with the after-generate signal
+        #    error = GLib.Error.new_literal(XmiMsimGui.SourceAbstractError.quark(), "Error message from Python!", XmiMsimGui.SourceAbstractError.INVALID_FILENAME)
+        #    self.emit("after-generate", error)
+        #    return
+        x = np.linspace(1.0, 50.0, num=2000, dtype=np.double)
+        y = self.counter * np.exp(-1.0 * (x - 20.0) * (x - 20.0) / 2.0) / np.sqrt(2.0 * np.pi)
+        y[y < 1.0] = 1.0
+        self.counter += 100
+
+        excitation = XmiMsim.Excitation.new(discrete=[XmiMsim.EnergyDiscrete.new(20.0, 1E9, 1E9, 0.0, 0.0, 0.0, 0.0, XmiMsim.EnergyDiscreteDistribution.MONOCHROMATIC, 0.0)])
+
+        # this updates the source internal data: raw, plot_x, and plot_y
+        self.set_data(excitation, x.tolist(), y.tolist())
+
+        # afterwards emit after-generate with None argument to update the plot window
+        self.emit("after-generate", None)
+```
+
+As shown in this example, the class you define (`TestSource` here...), must extend `XmiMsimGui.SourceAbstract`. The class must implement 4 methods:
+
+1. `__init__`: the _constructor_, which should be used to define the GUI elements that will be added to the GUI, as well as initialize any member variables you may need. `XmiMsimGui.SourceAbstracts` extends [`Gtk.Box`], so you will need to use its [API](https://lazka.github.io/pgi-docs/Gtk-3.0/classes/Box.html) to add new widgets to it.
+2. `do_get_source_name`: This method must return a string containing a short name of the source, and will be used to populate the tab label.
+3. `do_get_about_text`: This method must return a string with a (long) description of the source. It will be displayed when in the dialog that is shown after clicking the _About_ button.
+4. `do_generate`: This method gets called whenever the _Update spectrum_ button is clicked, and is meant to extract the currently introduced information from the widgets that were added by the constructor. Based on this data, if valid (write code to check!), create a new `XmiMsim.Excitation` object, as well as two Python lists of doubles that will contain the X- and Y-values that will be plotted. Ensure that the Y-values are greater than zero, as they may be plotted logarithmically. Afterwards, call the `set_data` method on the source object, followed by an emission of the `after-generate` signal to trigger an update the plot window. If the data is invalid, a `GLib.Error` object should be instantiated, followed by the error object being added to an `after-generate` signal emission.
+
+I strongly recommend that people with no experience in coding Gtk based apps in Python, to have a look at this [tutorial](https://python-gtk-3-tutorial.readthedocs.io/en/latest/).
+
+When you have written a source plug-in, make sure to copy to it to `Documents\XMI-MSIM\sources` in your home directory, which will be searched at run-time for usable source plug-ins. It is not sufficient to merely copy the Python source file, you will also need to write a short `.plugin` file that will contain the following:
+
+```INI
+[Plugin]
+Module=test-source
+Name=Test source
+Loader=python3
+```
+
+Important here is that the name of the Python source file, without its `.py` extension is assigned to `Module`.
 
 ## Batch simulations
 
@@ -98,64 +173,87 @@ Using the _Convert XMSI file to XRMC_ option from the _Tools_ menu, one can prod
 In order to use the produced input-files, install XRMC including its XMI-MSIM plug-in, which will be used for the detector response function.
 One can also generate the XRMC input-files using the [command-line utility](#command-line-interface) `xmsi2xrmc`.
 
-## XMI-MSIM file manipulation with XPath and XSLT
+## Using the XMI-MSIM API from Python
 
-All three XMI-MSIM document types (xmsi, xmso and xmsa) are in fact XML files defined through a document type definition (DTD) file which is included and used in all XMI-MSIM installations. Due to their XML nature, it becomes quite easy to manipulate these files in a number of ways. For example, using an Extensible Stylesheet Language Transformation (XSLT) it becomes possible to extract certain parts of the XML file and convert them to any other type of output. 
+The [section on custom X-ray sources](#custom-sources) mentioned that large parts of the `libxmimsim` and `libxmimsim-gui` libraries may be called from Python. Apart from creating these custom sources, it is also an interesting feature to exploit in regular Python scripts. Consider the following [example](https://github.com/tschoonj/xmimsim/blob/master/examples/mendeljev.py), which sets up a batch simulation that varies the atomic number in a layer across he periodic table, saves the results to an XMSA archive, and opens it into an `XmiMsimGui.XmsaViewerWindow` instance:
 
-XMI-MSIM uses this very technique to perform the conversions from the output-files (xmso) to the spe, html, csv and svg file formats. The stylesheets that are necessary for these operations are included with all installations and may serve the reader as a source of inspiration in developing his own XSL transformations.
+```python
+import xraylib as xrl
+import sys
+import os
+import math
+import logging
+logging.basicConfig(format='%(asctime)s %(message)s', level=logging.DEBUG)
 
-The previous section on batch simulations already mentioned the concept of XPath expressions: in combination with an XML processing library such as [libxml2](www.xmlsoft.org), one can read and write parts of as well as entire XML files, which essentially explains the underlying algorithms that XMI-MSIMs batch simulation feature uses. Since advanced users may require a more complex batch simulation method than what is provided by XMI-MSIM, they may want to have a look at the following simple Perl script which produces the required input-files for a one-dimensional batch simulation, but this can be easily rewritten for far more complex applications.
+import gi
+gi.require_version('XmiMsim', '1.0')
+gi.require_version('XmiMsimGui', '1.0')
+from gi.repository import XmiMsim, XmiMsimGui, GLib, Gio, Gtk
 
-```perl
-use XML::LibXML;
-use strict;
-use Scalar::Util qw(looks_like_number);
+OUTPUTFILE = 'mendeljev.xmsa'
 
-die "Usage: perl xmi-msim-batch.pl XMSI-file ".
-	"XPath-expression start-value end-value number-of-values\n" 
-	if (scalar(@ARGV) != 5);
+XmiMsim.xmlLoadCatalog()
 
-my $dom = XML::LibXML->load_xml(location => $ARGV[0],
-	load_ext_dtd => 0
-);
+main_loop = GLib.MainLoop.new(None, False)
+input = XmiMsim.Input.init_empty()
+general = input.general.copy()
+general.n_photons_line = 100000 # 1M photons
+input.set_general(general)
+options = XmiMsim.MainOptions.new()
 
-my $xpc = XML::LibXML::XPathContext->new($dom);
-my @nodes = $xpc->findnodes($ARGV[1]);
+single_data = [XmiMsim.BatchSingleData.new("/xmimsim/composition/layer[1]/element[1]/atomic_number", 1, 92, 91)]
+xmsi_data = list()
 
-die "Exactly one element should be matched by the XPath expression\n"
-	if (scalar(@nodes) ne 1);
+for Z in range(1, 93):
+    input_copy = input.copy()
+    layer = XmiMsim.Layer.new([Z], [1.0], 1.0, 1.0)
+    composition = XmiMsim.Composition.new([layer], reference_layer=1)
+    input_copy.set_composition(composition)
+    xmsi_data.append(input_copy)
 
-#get outputfile
-my ($outputfileNode) = $xpc->findnodes("//xmimsim/general/outputfile");
-my $outputfile = $outputfileNode->textContent;
-$outputfile =~ s/\.xmso$//;
+batch = XmiMsim.BatchSingle.new(xmsi_data, single_data, options)
 
-my $inputfile = $ARGV[0];
-$inputfile =~ s/\.xmsi$//; 
+assert batch.is_valid_object() == True
 
-print "outputfile: $outputfile\n";
+def _test_succeed_finished_cb(batch, result, buffer):
+    logging.debug("message: {}".format(buffer))
+    assert result == True
+    main_loop.quit()
 
-#check if numeric arguments are ok
-die "last three arguments must be numerical\n"
-	unless(looks_like_number($ARGV[2]));
-die "last three arguments must be numerical\n"
-	unless(looks_like_number($ARGV[3]));
-die "last three arguments must be numerical\n"
-	unless(looks_like_number($ARGV[4]));
+def _print_stdout(batch, string):
+    logging.debug("stdout: {}".format(string))
 
-my $diff = $ARGV[3] - $ARGV[2];
+def _print_stderr(batch, string):
+    logging.debug("stderr: {}".format(string))
 
-die "end-value must be greater than start-value\n" if ($diff <= 0.0);
-die "number-of-values must be greater than 0\n" if ($ARGV[4] <= 0.0);
+batch.connect('finished-event', _test_succeed_finished_cb)
+batch.connect('stdout-event', _print_stdout)
+batch.connect('stderr-event', _print_stderr)
 
-for (my $i = 0 ; $i <= $ARGV[4] ; $i++) {
-	$nodes[0]->removeChildNodes();
-	$nodes[0]->appendText($ARGV[2]+ $i * $diff/$ARGV[4]);
-	$outputfileNode->removeChildNodes();
-	$outputfileNode->appendText("$outputfile"."_".$i.".xmso");
-	$dom->toFile("$inputfile"."_".$i.".xmsi",1);
-}
+batch.start()
+
+main_loop.run()
+
+assert batch.was_successful() == True
+
+batch.write_archive(OUTPUTFILE)
+
+XmiMsimGui.init()
+
+archive = batch.props.archive
+
+win = XmiMsimGui.XmsaViewerWindow.new(archive)
+win.set_position(Gtk.WindowPosition.CENTER)
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()
 ```
+
+To use this functionality on Windows, launch an XMI-MSIM prompt from the Start Menu: the terminal will give you access to a Python3 interpreter (python3.exe) as well as launching the GUI (xmimsim-gui.exe). The Python installation contains xraylib, numpy, scipy and matplotlib, and should be enough to get you started. If not sufficient, use pip in this shell to install additional Python packages from PyPI (at your own risk!).
+
+To do this on macOS, you will need to install XMI-MSIM using Homebrew (or from source!), and use it entirely from the command line. The app bundle and the Homebrew installation may be installed simultaneously, they won't conflict.
+
+Linux users can do this using their terminals. You may need to install PyGobject first with your package manager though.
 
 ## Custom detector response functions
 
@@ -163,7 +261,7 @@ As already mentioned in [simulation options](../wiki/User-guide#options), it has
 Basically, you will have to write your own routine called `xmi_detector_convolute_all_custom` and compile this function into a plug-in (dynamically loadable module). This routine should follow the prototype:
 
 ```c
-void xmi_detector_convolute_all_custom(xmi_inputFPtr inputFPtr, double **channels_noconv, double **channels_conv, double *brute_history, double *var_red_history, struct xmi_main_options, struct xmi_escape_ratios *escape_ratios, int n_interactions_all, int zero_interaction);
+void xmi_detector_convolute_all_custom(xmi_inputFPtr inputFPtr, double **channels_noconv, double **channels_conv, double *brute_history, double *var_red_history, xmi_main_options, xmi_escape_ratios *escape_ratios, int n_interactions_all, int zero_interaction);
 ```
 
 or in Fortran:
@@ -211,29 +309,29 @@ Here are some instructions on how to compile these modules on the three supporte
 I recommend to make use of OpenMP as shown in the Fortran example (but possible in the C example too). If not desired, then remove the `-fopenmp` flags. 
 You are of course free to make use of any other libraries that are necessary to implement your detector response functions. In this case however, do not forget to add the required header and linker flags.
 
-### Building modules on Mac OS X
+### Building modules on macOS
 
 The following instructions apply to the XMI-MSIM app bundle only, and assume it is installed in `/Applications`. If compiled from source, follow the instructions for [Linux](#building-modules-on-linux) instead.
 
 #### Fortran
 
-The latest release of XMI-MSIM (6.0) has been compiled with gfortran 6, installed using MacPorts. Do not attempt to try a different fortran compiler, or even a different version of gfortran: it won't work! What should work (though I haven't tested this), is a gfortran 6 compiler installed with Homebrew or Fink.
+The latest release of XMI-MSIM (8.0) has been compiled with gfortran 9, installed using Homebrew. Do not attempt to try a different fortran compiler, or even a different version of gfortran: it won't work! What should work (though I haven't tested this), is a gfortran 9 compiler installed with MacPorts or Fink.
 
 Compile your source files (to be executed for each source file separately):
 
 ```
-gfortran-mp-6 -I/Applications/XMI-MSIM.app/Contents/Resources/include/xmimsim -fopenmp -ffree-line-length-none -c -fno-common -o object1.o source1.f90
+gfortran-9 -I/Applications/XMI-MSIM.app/Contents/Resources/include/xmimsim -fopenmp -ffree-line-length-none -c -fno-common -o object1.o source1.f90
 ```
 
 Link the objects together:
 
 ```
-gfortran-mp-6 -fopenmp -Wl,-undefined -Wl,dynamic_lookup -o module.so -bundle object1.o object2.o ...
+gfortran-96 -fopenmp -Wl,-undefined -Wl,dynamic_lookup -o module.so -bundle object1.o object2.o ...
 ```
 
 #### C
 
-Feel free to use any C compiler you want for this: the default clang, or any C compiler offered by MacPorts. Keep in mind though that the macOS system clang currently doesn't support OpenMP. clang as provided by Homebrew and MacPorts does support OpenMP.
+Feel free to use any C compiler you want for this: the default clang, or any C compiler offered by Homebrew. Keep in mind though that the macOS system clang currently doesn't support OpenMP. clang as provided by Homebrew and MacPorts does support OpenMP.
 
 Compile your source files (to be executed for each source file separately):
 
@@ -282,23 +380,13 @@ gcc -fopenmp -shared -fPIC -Wl,-soname -Wl,module.so -o module.so object1.o obje
 ### Building modules on Windows
 
 **For any of the following to work, ensure you selected the SDK when asked which components to install when running the installer!!**
-Assuming you didn't change the default installation path during installation, XMI-MSIM should be installed in:
-
-* XMI-MSIM win64 installer on Windows 64 system: C:\Program Files\XMI-MSIM 64-bit
-* XMI-MSIM win32 installer on Windows 64 system: C:\Program Files (x86)\XMI-MSIM 32-bit
-* XMI-MSIM win32 installer on Windows 32 system: C:\Program Files\XMI-MSIM 32-bit
+Assuming you didn't change the default installation path during installation, XMI-MSIM should be installed in `C:\Program Files\XMI-MSIM 64-bit`
 
 For the sake of convenience, let's call this installation folder _xmi\_msim_. If for some reason you picked another installation directory, assume _xmi\_msim_ represents this one.
 
-XMI-MSIM for Windows has been compiled with MinGW-w64 compilers offered through [TDM-GCC](http://tdm-gcc.tdragon.net). In order for this to work, you will have to install the exact same compilers on your system:
+XMI-MSIM for Windows has been compiled with MinGW-w64 compilers offered through [MSYS2](https://www.msys2.org). In order for this to work, you will have to install the exact same compilers on your system: download [MSYS2 and install the gcc compiler suite](http://www.msys2.org)
 
-* For XMI-MSIM win64: download [MSYS2 and install the gcc compiler suite](http://www.msys2.org)
-* For XMI-MSIM win32: download [tdm-gcc-4.8.1-3.exe](http://sourceforge.net/projects/tdm-gcc/files/TDM-GCC%20Installer/tdm-gcc-4.8.1-3.exe/download)
-
-When selecting components during the TDM-GCC installation, make sure to select the C and Fortran compilers, and OpenMP too if you want to use it.
 After installation, fire up a MinGW/MSYS2 shell from the Start Menu entries that were just created and cd to the directory that contains your source. Depending on what language was written, follow either the Fortran or C instructions, keeping in mind that _xmi\_msim_ refers to the full path to the XMI-MSIM installation folder!!!
-
-I highly recommend using the 64-bit version of XMI-MSIM, as I am only providing minimal support for the 32-bit release at this point.
 
 #### Fortran
 
