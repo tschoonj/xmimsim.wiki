@@ -224,7 +224,7 @@ Underneath these controls is a section that contains the name of the executable 
 
 ### Options
 
-This section is followed by a number of options that change the behaviour of the Monte-Carlo program:
+This section is followed by a number of options that change the behaviour of the Monte Carlo program:
 
 * _Simulate M-lines_: If disabled, then the code will ignore M-lines that may be produced based on the elemental composition of the sample. In such a case, the code will probably run faster. I strongly recommend to simulate M-lines
 * _Simulate the radiative and non-radiative cascade effect_: the cascade effect is composed of two components, a radiative and a non-radiative one. Although these will always occur simultaneously in reality, the code allows to deactivate one or both of them. This could be interesting to those that want to investigate the contribution of both components. Otherwise, it is recommended to keep both enabled

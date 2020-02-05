@@ -125,7 +125,12 @@ Important here is that the name of the Python source file, without its `.py` ext
 ## Batch simulations
 
 XMI-MSIM version 3.0 introduced the possibility to perform batch simulations.
-Activate this feature by clicking the _Batch mode_ button in the toolbar. This will produce a filechooser dialog as shown in the following screenshot:
+Activate this feature by clicking the _Batch mode_ button in the toolbar. This will produce a wizard as shown here:
+
+![Wizard welcome page](../wiki/figures/35batchwelcomepage.png)
+
+
+Clicking _Next_ will move the wizard to a filechooser dialog:
 
 ![Select one or more files to enter the batch simulation mode](../wiki/figures/28batchfileselection.png)
 
@@ -133,30 +138,27 @@ At this point it becomes very important to distinguish between two different pos
 
 ### Batch simulations: simulate a number of unrelated input-files
 
-If the user has selected multiple files, then these files will be used as input-files for a round of successive unrelated simulations. After the file selection, the user will be presented with a dialog containing a question regarding whether the options should be set for each input-file separately. The options refer to the same options that can be seen in the [_Control panel_](#control-panel) of the main interface window. Either way, after setting the options, one will end up with the _Batch simulation controls_ window:
+If the user has selected multiple files, then these files will be used as input-files for a round of successive unrelated simulations. After the file selection, the user will be presented with a question regarding whether the options should be set for each input-file separately. The options refer to the same options that can be seen in the [_Control panel_](#control-panel) of the main interface window. Either way, after setting the options, one will end up with the _Batch simulation controls_ window:
 
 ![Batch simulation controls](../wiki/figures/29batchcontrols.png)
 
 Similar to the _Control panel_ of the main interface window, this widget features _Play_, _Stop_ and _Pause_ to control the execution. The number of threads that will be used for the simulations may be set using the CPUs slider. During execution, all output will be shown in the central area. The verbosity level can be changed from the default _Verbose_ to _Very verbose_ for even more information about the runs. While running the simulations, it is possible to save all output that is placed on the screen to a file that will be continuously updated. Click the _Save As_ button to choose a filename.
 
-Afterwards, if all simulations were performed successfully, a message should be displayed confirming so.
-
 ### Batch simulations: vary one or two parameters in a single input-file
 
-A considerably more interesting feature of the batch simulation is its second operational mode: if the user selects a single file after clicking the _Batch mode_ button, he will be presented with a new dialog in which he is asked to select either one or two parameters that will be varied during a series of simulations based on the initially selected input-file, as is seen in the following screenshot:
+A considerably more interesting feature of the batch simulation is its second operational mode: if the user selects a single file from the filechooser page, and selecting the desired options, he will be presented with a new page in which he is asked to select one or two parameters that will be varied during a series of simulations based on the initially selected input-file, as is seen in the following screenshot:
 
 ![Select one or two parameters to be varied](../wiki/figures/30batchselectparameters.png)
 
-After expanding the different components of the tree structure representing the initial input-file contents, green rows will emerge: only the components lighting up are eligible as variable parameters!
+After expanding the different components of the tree structure representing the initial input-file contents, rows describing the input-file contents will emerge: only the clickable components are eligible as variable parameters!
 Furthermore, it should be noted that within a layer, one can only select an element's _weight\_fraction_ if there are at least two elements available: this is necessary because at any given moment, the sum of the weight fractions needs to be equal to 100% after rescaling. If two weight fractions within the same layer need to te varied, then at least three elements need to be present in that layer for the same reason.
 
-Clicking _Ok_ after selecting the required parameter(s), will cause a wizard to pop up that will guide the users through setting the other parameters necessary to start the batch. After the introduction, a page is presented containing the _General options_, as seen in the _Control panel_ of the main interface window.
-The next page contains the information necessary to define the range and the number of steps that will be used to determine the parameter(s) values in the different input-files that will be produced and later on, simulated. In bold, above the _Start_, _End_ and _#Steps_ entries, are the name(s) of the selected parameter expressed in its XPath notation, which corresponds to an internal description of the parameter of its location in the XMI-MSIM input-file (see [next section](#xmi-msim-file-manipulation-with-xpath-and-xslt) for more information).
+Clicking _Nextafter selecting the required parameter(s), will move the wizard to to a page that will allow users to define the range and the number of steps that will be used to determine the parameter(s) values in the different input-files that will be produced and later on, simulated. In bold, above the _Start_, _End_ and _#Steps_ entries, are the name(s) of the selected parameter expressed in its XPath notation, which corresponds to an internal description of the parameter's location in the XMI-MSIM input-file.
 This page also contains a _Save As_ button that will launch a file chooser dialog, which will ask the user to determine the XMI-MSIM archive that will eventually be produced containing all results from the simulation. This is shown (for a case with one selected variable parameter) in the following screenshot:
 
 ![Set the range of the variable parameter(s) and the name of the XMI-MSIM archive file](../wiki/figures/31batchrangeselection.png)
 
-After confirming the introduced values, a _Batch simulation controls_ window will appear, as was already described and shown in the preceding section. Clicking the _Play_ button will launch the simulations window. After all simulations have been successfully performed, click the _Ok_ button and wait until a window is shown that looks similar to the one in the following screenshot:
+After confirming the introduced values by clicking _Next_, a _Batch simulation controls_ page will appear, as was already described and shown in the preceding section. Clicking the _Play_ button will launch the simulations. After all simulations have been successfully performed, click the _Next_ button to proceed to the final page, which can be closed. In the meantime, a window should have popped up that allows the user to analyze the results of the batch simulation.
 
 ![Batch mode plot window for one variable parameter](../wiki/figures/32batchmodeplotsingle.png)
 
@@ -326,7 +328,7 @@ gfortran-9 -I/Applications/XMI-MSIM.app/Contents/Resources/include/xmimsim -fope
 Link the objects together:
 
 ```
-gfortran-96 -fopenmp -Wl,-undefined -Wl,dynamic_lookup -o module.so -bundle object1.o object2.o ...
+gfortran-9 -fopenmp -Wl,-undefined -Wl,dynamic_lookup -o module.so -bundle object1.o object2.o ...
 ```
 
 #### C
