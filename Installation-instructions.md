@@ -18,7 +18,7 @@ The following dependencies are required to build XMI-MSIM:
 * xraylib 4.0.0+ (including Fortran bindings)
 * glib2
 * GTKMM3, Gtkmm-PLplot and libpeas (1.22.0+) for the graphical user interface (optional though highly recommended)
-* optional for the GUI: json-glib, libsoup (Linux only)
+* optional for the GUI: json-glib, libsoup
 * MPI (OpenMPI or Intel MPI): optional. Recommended for those that want to perform brute-force simulations with a very high number of simulated photons
 
 All dependencies should be easy to obtain, with the exception of those projects I manage personally:
