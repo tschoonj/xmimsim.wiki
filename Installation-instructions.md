@@ -5,7 +5,7 @@
 
 ## Compiling from source
 
-XMI-MSIM has been successfully built on Linux (Debian/Ubuntu and RHEL/CentOS/Fedora), macOS (High Sierra and up) and Windows 7 (with the 64-bit MinGW-w64 compilers installed using MSYS2). Obtain the source code from **[our download repository](http://lvserver.ugent.be/xmi-msim)**, kindly hosted by the X-ray Microspectroscopy and Imaging research group of Ghent University.
+XMI-MSIM has been successfully built on Linux (Debian/Ubuntu and RHEL/CentOS/Fedora), macOS (High Sierra and up) and Windows 7 (with the 64-bit MinGW-w64 compilers installed using MSYS2). Obtain the source code from the [releases section](https://github.com/tschoonj/xmimsim/releases).
 
 The following dependencies are required to build XMI-MSIM:
 
@@ -78,93 +78,21 @@ XMI-MSIMs random number generators are seeded on Mac OS X and Linux using high q
 
 ## Linux
 
-Keep in mind that we only provide packages for distributions that are currently officially supported!
-
-### Fedora, Centos and Scientific Linux
-
-To facilitate the installation on RPM based Linux distributions, the package includes a spec file which can be used to produce RPM packages for linux distributions that support them (Fedora, Red Hat etc). The developers have built 64-bit RPM packages of XMI-MSIM for the officially supported Fedora and Redhat EL/CentOS/Scientific Linux 7/8 distributions. These can be downloaded from the RPM repository that is hosted by the X-ray Microspectroscopy and Imaging research group of Ghent University. Access to this repository can be obtained as follows for Fedora distros:
-
-> `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-fedora.noarch.rpm'`
-
-for Red Hat EL 7 based distributions:
-
-> `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-7.0-1.el7.noarch.rpm'`
-
-and for Red Hat EL 8 based distributions:
-
-> `su -c 'rpm -Uvh http://lvserver.ugent.be/yum/xmi-repo-key-8.0-1.el8.noarch.rpm'`
-
-The XMI-MSIM packages themselves can then be downloaded using yum:
-
-> `su -c 'yum install xmimsim'`
-
-Updates can be installed in a similar way:
-
-> `su -c 'yum update xmimsim'`
-
-The OpenCL plugin can be installed using:
-
-> `su -c 'yum install xmimsim-opencl'`
-
-For this to work you will need to install OpenCL drivers that match your videocard.
-
-### Debian and Ubuntu
-
-Packages were created for Debian and Ubuntu. Currently the following flavors are supported: Debian Stretch and several Ubuntu versions.
-
-In order to access these packages using your favorite package manager, execute the following command to import our public key:
-
-> `curl http://lvserver.ugent.be/apt/xmi.packages.key | sudo apt-key add -`
-
-Next, add the package download location corresponding to your distribution to the /etc/apt/sources.list file (as root):
-
-Debian Buster:
-
-       deb http://lvserver.ugent.be/apt/debian buster stable
-       deb-src http://lvserver.ugent.be/apt/debian buster stable
-
-Ubuntu Bionic 18.04:
-
-    deb [arch=amd64] http://xmi-apt.tomschoonjans.eu/ubuntu bionic stable
-    deb-src http://xmi-apt.tomschoonjans.eu/ubuntu bionic stable
-
-Ubuntu Eoan 19.10:
-
-    deb [arch=amd64] http://xmi-apt.tomschoonjans.eu/ubuntu eoan stable
-    deb-src http://xmi-apt.tomschoonjans.eu/ubuntu eoan stable
-
-Ubuntu Focal 20.04:
-
-    deb [arch=amd64] http://xmi-apt.tomschoonjans.eu/ubuntu focal stable
-    deb-src http://xmi-apt.tomschoonjans.eu/ubuntu focal stable
-
-When the sources.list file contains the correct download locations, update the apt cache by running:
-
-> `sudo apt-get update`
-
-After this, one can install XMI-MSIM by executing the following command:
-
-> `sudo apt-get install xmimsim`
-
-The OpenCL plugin can be installed using:
-
-> `sudo apt-get install libxmimsim-ocl`
-
-For this to work you will need to install OpenCL drivers that match your videocard.
+You will need to compile XMI-MSIM from source: due to a lack of time, I am unable to produce builds for Debian, Ubuntu and Redhat based distros.
 
 ## Windows
 
-Installers containing the 64-bit binaries of XMI-MSIM for the Windows platform can be found in the **[Downloads](http://lvserver.ugent.be/xmi-msim)** section. It will download and install _xraylib_ if necessary.
+Installers containing the 64-bit binaries of XMI-MSIM for the Windows platform can be found in the [Releases section](https://github.com/tschoonj/xmimsim/releases). It will download and install _xraylib_ if necessary.
 
 The Windows releases ship with the OpenCL plug-in for XMI-MSIM. In order for this plug-in to function, you need 1) to have a videocard that supports OpenCL 1.1 and 2) have the OpenCL drivers installed as provided by your videocard's manufacturer.
 To confirm that this is indeed the case, try running XMI-MSIM with GPU support enabled: if it fails, an error message will be shown in the log box in red, followed by a fallback to the default Fortran implementation.
 
-Nightly builds for Windows can be downloaded [here](https://xmi-msim.tomschoonjans.eu/index.html). These installers will download the main HDF5 data file, which may take quite some time, depending on the connection speed. Keep in mind that these are development snapshots, and that they should not be considered 'stable'. If you run into bugs or unexpected behavior while using these nightly builds, I would be grateful if you could let me know.
-
 ## macOS
 
-A **[dmg](http://lvserver.ugent.be/xmi-msim)** file has been created containing an application bundle which integrates nicely within Mac OS X, through the use of some dedicated API's. The provided app will run on macOS Yosemite and newer (all 64-bit Intel only).
+A dmg an application bundle which integrates nicely within macOS, through the use of some dedicated API's. The provided app will run on macOS Yosemite and newer (all 64-bit Intel only).
 After downloading, mount the dmg file and drag the XMI-MSIM app to the Applications folder.
+
+**I have been informed that this app no longer works on modern versions of macOS, and definitely not on Silicon CPUs. You will need to install with Homebrew**!
 
 [Homebrew](http://brew.sh) can also be used to install a more UNIX-like version of XMI-MSIM, allowing you to run the GUI and other executables from the command-line, and is required when installing [XRMC](http://github.com/golosio/xrmc) with its XMI-MSIM plug-in.
 
